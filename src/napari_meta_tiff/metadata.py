@@ -212,7 +212,9 @@ SCREEN_RESOLUTIONS = (72, 96)
 def get_spatial_metadata(tif: TiffFile, metadata: Dict,
                          shape: Dict[str, int]) -> Dict[str, Any]:
     """Return where the image sits: its pixel size and position in
-    micrometres, and its rotation and the stage's in degrees.
+    micrometres, and its rotation and the stage's in degrees; and as
+    'model', the whole of the metadata in the common model, e.g. its
+    Image.AcquisitionDate.
 
     What the metadata states is mapped by the imaging metadata converter,
     shared with the other readers, so a vendor it knows is read the same
@@ -220,8 +222,10 @@ def get_spatial_metadata(tif: TiffFile, metadata: Dict,
     The rotation is the scan's turn against the stage axes; the stage
     rotation turns the sample instead.
     """
-    spatial = spatial_metadata(convert_metadata(metadata), shape)
+    model = convert_metadata(metadata)
+    spatial = spatial_metadata(model, shape)
     spatial['pixel_size'] = get_pixel_size_um(tif, spatial['pixel_size'])
+    spatial['model'] = model
     return spatial
 
 

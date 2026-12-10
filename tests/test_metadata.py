@@ -76,6 +76,17 @@ def test_pixel_size_ignores_pixel_counts(tmp_path):
         assert spatial(tif)['pixel_size'] == {}
 
 
+def test_the_common_model_comes_with_the_spatial_metadata(tmp_path):
+    """The converted metadata is handed on whole, e.g. the acquisition date
+    a Helios writes as a Unix timestamp."""
+    path = str(tmp_path / 'helios.tif')
+    imwrite(path, dummy_image(16), extratags=[
+        (34682, 's', 0, '[User]\nTimeStamp=1795617055\n', True)])
+    with TiffFile(path) as tif:
+        model = spatial(tif)['model']
+    assert model['Image']['AcquisitionDate'] == '2026-11-25T14:30:55+00:00'
+
+
 def keys_anywhere(value):
     """Yield every key in a nested metadata structure."""
     if isinstance(value, dict):
